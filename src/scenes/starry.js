@@ -164,9 +164,9 @@ function init() {
   composer.addPass(new RenderPass(scene, camera));
   const bloomPass = new UnrealBloomPass(
     new THREE.Vector2(window.innerWidth, window.innerHeight),
-    0.78, // strength
-    0.55, // radius
-    0.22  // threshold
+    0.58, // strength
+    0.48, // radius
+    0.28  // threshold
   );
   composer.addPass(bloomPass);
 
@@ -207,18 +207,18 @@ function init() {
   const ridgeGeo = new THREE.BufferGeometry();
   const ridgeSegs = 128;
   const ridgeVerts = [];
-  const ridgeRadius = 118;
+  const ridgeRadius = 46;
   for (let i = 0; i <= ridgeSegs; i++) {
     const a = (i / ridgeSegs) * Math.PI * 2;
     const x = Math.sin(a) * ridgeRadius;
     const z = Math.cos(a) * ridgeRadius;
     const peak =
-      Math.pow(Math.abs(Math.sin(a * 3.0 + 0.6)), 1.7) * 14 +
-      Math.sin(a * 7.0 + 1.2) * 3.8 +
-      Math.cos(a * 13.0) * 1.9 +
-      1.5;
-    ridgeVerts.push(x, -12, z);
-    ridgeVerts.push(x, -8 + peak, z);
+      Math.pow(Math.abs(Math.sin(a * 3.0 + 0.6)), 1.7) * 5.8 +
+      Math.sin(a * 7.0 + 1.2) * 1.6 +
+      Math.cos(a * 13.0) * 0.75 +
+      0.8;
+    ridgeVerts.push(x, -9.5, z);
+    ridgeVerts.push(x, -7.2 + peak, z);
   }
   ridgeGeo.setAttribute('position', new THREE.Float32BufferAttribute(ridgeVerts, 3));
   const ridgeIndices = [];
@@ -227,11 +227,13 @@ function init() {
     ridgeIndices.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
   }
   ridgeGeo.setIndex(ridgeIndices);
-  const ridgeMat = new THREE.MeshBasicMaterial({ color: 0x02040a, side: THREE.DoubleSide });
-  terrainGroup.add(new THREE.Mesh(ridgeGeo, ridgeMat));
+  const ridgeMat = new THREE.MeshBasicMaterial({ color: 0x02040a, side: THREE.DoubleSide, depthWrite: true });
+  const ridgeMesh = new THREE.Mesh(ridgeGeo, ridgeMat);
+  ridgeMesh.renderOrder = 3;
+  terrainGroup.add(ridgeMesh);
 
   // Faint horizon mirror sheen
-  const lakeGeo = new THREE.CircleGeometry(118, 64);
+  const lakeGeo = new THREE.CircleGeometry(46, 64);
   const lakeMat = new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
@@ -255,7 +257,7 @@ function init() {
       varying vec2 vUv;
       varying vec3 vWorld;
       void main() {
-        float dist = length(vWorld.xz) / 118.0;
+        float dist = length(vWorld.xz) / 46.0;
         float ripple = sin(vWorld.x * 0.22 + uTime * 1.1) * cos(vWorld.z * 0.35 - uTime * 0.8);
         float glint = smoothstep(0.6, 1.0, sin(vWorld.x * 0.9 + uTime * 1.8) * cos(vWorld.z * 1.1 - uTime * 1.4));
         vec3 col = mix(vec3(0.008, 0.014, 0.03), uTint * 0.55, (1.0 - dist) * 0.36 + ripple * 0.05);
@@ -266,17 +268,20 @@ function init() {
   });
   const lake = new THREE.Mesh(lakeGeo, lakeMat);
   lake.rotation.x = -Math.PI / 2;
-  lake.position.y = -9.5;
+  lake.position.y = -7.2;
+  lake.renderOrder = 2;
   terrainGroup.add(lake);
   scene.add(terrainGroup);
 
   // 3. Milky Way Galaxy + Deep Stars + Volumetric Nebula
   const galaxyGroup = new THREE.Group();
-  galaxyGroup.rotation.z = 0.42;
-  galaxyGroup.rotation.x = -0.22;
+  galaxyGroup.position.set(0, 14, -18);
+  galaxyGroup.rotation.z = 0.48;
+  galaxyGroup.rotation.x = -0.32;
   scene.add(galaxyGroup);
 
   const nebulaTex = createSoftSprite('rgba(255,255,255,0.5)', 'rgba(255,255,255,0.16)');
+  const warpTex = createSoftSprite('rgba(255,255,255,1)', 'rgba(190,226,255,0.45)');
   let starPoints = null;
   let nebulaPoints = null;
   let warpPoints = null;
@@ -321,12 +326,12 @@ function init() {
       let x, y, z;
       const inBand = i < count * 0.62;
       if (inBand) {
-        // Sweeping 3D Milky Way spiral disk encircling the dome
+        // Sweeping 3D Milky Way spiral disk encircling the dome (outside terrain ridge)
         const arm = (i % 4) * (Math.PI * 0.5);
-        const r = 18 + Math.pow(Math.random(), 0.72) * 145;
-        const spin = r * 0.042;
+        const r = 74 + Math.pow(Math.random(), 0.72) * 115;
+        const spin = r * 0.036;
         const theta = arm + spin + (Math.random() - 0.5) * 1.15;
-        const thick = (Math.random() - 0.5) * (Math.random() - 0.5) * 38;
+        const thick = (Math.random() - 0.5) * (Math.random() - 0.5) * 34;
         x = Math.cos(theta) * r;
         y = thick + Math.sin(theta * 2.0) * 6.0;
         z = Math.sin(theta) * r;
@@ -336,7 +341,7 @@ function init() {
         const v = Math.random();
         const theta = u * Math.PI * 2;
         const phi = Math.acos(2 * v - 1);
-        const r = 80 + Math.random() * 130;
+        const r = 95 + Math.random() * 125;
         x = r * Math.sin(phi) * Math.cos(theta);
         y = r * Math.cos(phi);
         z = r * Math.sin(phi) * Math.sin(theta);
@@ -473,7 +478,8 @@ function init() {
     wGeo.setAttribute('position', new THREE.BufferAttribute(wPos, 3));
     wGeo.setAttribute('color', new THREE.BufferAttribute(wCol, 3));
     const wMat = new THREE.PointsMaterial({
-      size: 0.9,
+      size: 1.45,
+      map: warpTex,
       vertexColors: true,
       transparent: true,
       opacity: 0.0,

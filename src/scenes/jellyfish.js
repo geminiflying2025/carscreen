@@ -74,7 +74,21 @@ function init() {
 
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
-  composer.addPass(new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.9, 0.56, 0.18));
+  composer.addPass(new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.56, 0.46, 0.30));
+
+  function makeSoftSprite() {
+    const c = document.createElement('canvas');
+    c.width = 64; c.height = 64;
+    const g = c.getContext('2d');
+    const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(255,255,255,1)');
+    gr.addColorStop(0.32, 'rgba(255,255,255,0.4)');
+    gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 64, 64);
+    return new THREE.CanvasTexture(c);
+  }
+  const softSprite = makeSoftSprite();
 
   // Soft volumetric abyss light shafts
   const shafts = [];
@@ -167,8 +181,8 @@ function init() {
 
     // Glowing inner core
     const core = new THREE.Mesh(
-      new THREE.SphereGeometry(0.65, 16, 12),
-      new THREE.MeshBasicMaterial({ color: coreHex, transparent: true, opacity: 0.42, blending: THREE.AdditiveBlending, depthWrite: false })
+      new THREE.SphereGeometry(0.6, 16, 12),
+      new THREE.MeshBasicMaterial({ color: coreHex, transparent: true, opacity: 0.26, blending: THREE.AdditiveBlending, depthWrite: false })
     );
     core.position.y = 0.65;
     group.add(core);
@@ -257,7 +271,8 @@ function init() {
     plankton = new THREE.Points(
       pGeo,
       new THREE.PointsMaterial({
-        size: 0.22,
+        size: 0.45,
+        map: softSprite,
         vertexColors: true,
         transparent: true,
         opacity: 0.72,

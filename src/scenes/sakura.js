@@ -102,15 +102,15 @@ function init() {
   bgMesh.position.z = -38;
   scene.add(bgMesh);
 
-  // Glowing Moon & Halo
+  // Glowing Moon & Halo (tucked cleanly upper-right away from clock digits)
   const moonMesh = new THREE.Mesh(
-    new THREE.CircleGeometry(3.4, 48),
+    new THREE.CircleGeometry(3.0, 48),
     new THREE.MeshBasicMaterial({ color: MOODS[0].moon })
   );
-  moonMesh.position.set(11.5, 5.8, -28);
+  moonMesh.position.set(15.2, 7.6, -28);
   scene.add(moonMesh);
 
-  const haloGeo = new THREE.CircleGeometry(10.5, 48);
+  const haloGeo = new THREE.CircleGeometry(10.0, 48);
   const haloMat = new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
@@ -128,8 +128,22 @@ function init() {
     `,
   });
   const haloMesh = new THREE.Mesh(haloGeo, haloMat);
-  haloMesh.position.set(11.5, 5.8, -27.5);
+  haloMesh.position.set(15.2, 7.6, -27.5);
   scene.add(haloMesh);
+
+  function makeSoftSprite() {
+    const c = document.createElement('canvas');
+    c.width = 64; c.height = 64;
+    const g = c.getContext('2d');
+    const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(255,255,255,1)');
+    gr.addColorStop(0.32, 'rgba(255,255,255,0.48)');
+    gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 64, 64);
+    return new THREE.CanvasTexture(c);
+  }
+  const softSprite = makeSoftSprite();
 
   // Curved sakura petal geometry
   function makePetalGeometry() {
@@ -208,7 +222,8 @@ function init() {
     fireflies = new THREE.Points(
       fGeo,
       new THREE.PointsMaterial({
-        size: 0.34,
+        size: 0.62,
+        map: softSprite,
         color: new THREE.Color(mood.firefly),
         transparent: true,
         opacity: 0.85,

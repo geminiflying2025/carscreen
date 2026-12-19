@@ -84,14 +84,28 @@ function init() {
   scene.fog = new THREE.FogExp2('#04050c', 0.012);
 
   const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 220);
-  camera.position.set(0, 6, 30);
+  camera.position.set(0, 6, 35);
 
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
-  composer.addPass(new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.72, 0.5, 0.2));
+  composer.addPass(new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.36, 0.42, 0.36));
+
+  function makeSoftSprite() {
+    const c = document.createElement('canvas');
+    c.width = 64; c.height = 64;
+    const g = c.getContext('2d');
+    const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(255,255,255,1)');
+    gr.addColorStop(0.3, 'rgba(255,255,255,0.45)');
+    gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 64, 64);
+    return new THREE.CanvasTexture(c);
+  }
+  const softSprite = makeSoftSprite();
 
   const treeGroup = new THREE.Group();
-  treeGroup.position.y = -2;
+  treeGroup.position.y = -3.4;
   scene.add(treeGroup);
 
   const uniforms = {
@@ -231,8 +245,8 @@ function init() {
         void main() {
           float d = length(gl_PointCoord - 0.5);
           if (d > 0.5) discard;
-          float glow = exp(-d * d * 16.0);
-          gl_FragColor = vec4(vColor * (1.0 + glow * 0.65), glow * vTwinkle);
+          float glow = exp(-d * d * 18.0);
+          gl_FragColor = vec4(vColor * (0.72 + glow * 0.42), glow * vTwinkle * 0.62);
         }
       `,
     });
@@ -252,10 +266,11 @@ function init() {
     const hGeo = new THREE.BufferGeometry();
     hGeo.setAttribute('position', new THREE.BufferAttribute(hPos, 3));
     const hMat = new THREE.PointsMaterial({
-      size: 0.22,
+      size: 0.36,
+      map: softSprite,
       color: new THREE.Color(pal.halo),
       transparent: true,
-      opacity: 0.55,
+      opacity: 0.5,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
@@ -297,10 +312,11 @@ function init() {
   snowPoints = new THREE.Points(
     sGeo,
     new THREE.PointsMaterial({
-      size: 0.24,
+      size: 0.46,
+      map: softSprite,
       color: 0xeaf4ff,
       transparent: true,
-      opacity: 0.68,
+      opacity: 0.65,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     })
@@ -336,7 +352,8 @@ function init() {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     const mat = new THREE.PointsMaterial({
-      size: 0.42,
+      size: 0.68,
+      map: softSprite,
       color: new THREE.Color(colHex),
       transparent: true,
       opacity: 1,
@@ -352,8 +369,8 @@ function init() {
 
   // Orbit drag & zoom
   let dragging = false, lx = 0, ly = 0;
-  let yaw = 0, pitch = 0.14, dist = 30;
-  let targetYaw = 0, targetPitch = 0.14, targetDist = 30;
+  let yaw = 0, pitch = 0.14, dist = 35;
+  let targetYaw = 0, targetPitch = 0.14, targetDist = 35;
   canvas.addEventListener('pointerdown', (e) => { dragging = true; lx = e.clientX; ly = e.clientY; });
   window.addEventListener('pointermove', (e) => {
     if (!dragging) return;
