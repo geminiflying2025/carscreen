@@ -1,0 +1,18 @@
+{
+  "name": "carscreen",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Cinema-grade ambient screen showcase for smart car infotainment & displays (smart.chenchen.city)",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host"
+  },
+  "dependencies": {
+    "three": "^0.172.0"
+  },
+  "devDependencies": {
+    "vite": "^6.0.7"
+  }
+}

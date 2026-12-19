@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d0919" />
+  <title>月夜落樱 · 氛围光时钟</title>
+  <link rel="stylesheet" href="/src/shared/base.css" />
+  <style>
+    .sakura-clock-wrap {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 16;
+      pointer-events: none;
+      text-align: center;
+      padding: 24px;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .sakura-clock-wrap.hidden {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    .sakura-time {
+      font-size: clamp(56px, 12vw, 136px);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      color: #fff6fa;
+      text-shadow: 0 0 34px rgba(255, 192, 220, 0.45), 0 6px 32px rgba(0, 0, 0, 0.45);
+    }
+    .sakura-date {
+      margin-top: 14px;
+      font-size: clamp(14px, 2vw, 19px);
+      letter-spacing: 0.16em;
+      color: rgba(255, 232, 242, 0.78);
+    }
+    .sakura-welcome {
+      margin-top: 22px;
+      padding: 8px 20px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      font-size: clamp(13px, 1.7vw, 15.5px);
+      letter-spacing: 0.08em;
+      color: rgba(255, 242, 248, 0.92);
+    }
+    .sakura-days {
+      margin-top: 10px;
+      font-size: 12.5px;
+      letter-spacing: 0.12em;
+      color: rgba(255, 220, 236, 0.68);
+    }
+  </style>
+</head>
+<body class="scene-page">
+  <canvas id="scene-canvas" aria-label="3D 月夜落樱画布"></canvas>
+
+  <div id="clock-wrap" class="sakura-clock-wrap">
+    <div id="clock-time" class="sakura-time">00:00:00</div>
+    <div id="clock-date" class="sakura-date">2026年12月19日 · 星期六</div>
+    <div id="clock-welcome" class="sakura-welcome">smart 专属座舱 · 晚安，旅途愉快</div>
+    <div id="clock-days" class="sakura-days"></div>
+  </div>
+
+  <a id="back-link" class="back-link" href="/">← 列表</a>
+  <button id="hud-restore" class="hud-restore hidden" type="button">⚙ 设置</button>
+
+  <div id="hud-toolbar" class="hud-toolbar" role="toolbar" aria-label="落樱时钟控制栏">
+    <div id="theme-swatches" class="hud-swatches" aria-label="季节氛围"></div>
+    <div class="hud-divider"></div>
+    <button id="btn-clock" class="hud-btn active" type="button">显示时钟</button>
+    <button id="btn-24h" class="hud-btn active" type="button">24h</button>
+    <button id="btn-edit" class="hud-btn" type="button">迎宾定制</button>
+    <label class="hud-select-wrap" for="sel-quality">
+      <span>画质</span>
+      <select id="sel-quality" class="hud-select">
+        <option value="low">流畅</option>
+        <option value="medium" selected>标准</option>
+        <option value="high">精细</option>
+      </select>
+    </label>
+    <button id="btn-audio" class="hud-btn" type="button">♪ 轻音</button>
+    <button id="btn-full" class="hud-btn" type="button">全屏</button>
+    <button id="btn-hide" class="hud-btn" type="button">收起</button>
+  </div>
+
+  <script type="module" src="/src/scenes/sakura.js"></script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#03050d" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>smart · 车机沉浸氛围屏</title>
+  <link rel="stylesheet" href="/src/shared/base.css" />
+  <link rel="stylesheet" href="/src/gallery.css" />
+</head>
+<body class="gallery-page">
+  <canvas id="bg-stars" class="gallery-bg" aria-hidden="true"></canvas>
+
+  <main class="gallery-shell">
+    <header class="gallery-hero">
+      <div class="hero-badge">
+        <span class="hero-dot" aria-hidden="true"></span>
+        <span>smart.chenchen.city</span>
+      </div>
+      <h1 class="hero-title">车机沉浸氛围屏</h1>
+      <p class="hero-sub">点击任意卡片进入独立单页 · 支持触屏交互 / 一键全屏 / 收起设置栏</p>
+
+      <nav class="filter-bar" role="tablist" aria-label="场景分类筛选">
+        <button class="filter-chip active" data-filter="all" type="button">全部 <span>6</span></button>
+        <button class="filter-chip" data-filter="cosmos" type="button">深空自然</button>
+        <button class="filter-chip" data-filter="festival" type="button">节日庆典</button>
+        <button class="filter-chip" data-filter="light" type="button">创意光影</button>
+        <button class="filter-chip" data-filter="utility" type="button">实用美学</button>
+      </nav>
+    </header>
+
+    <section id="card-grid" class="card-grid" aria-label="氛围屏场景列表"></section>
+
+    <footer class="gallery-footer">
+      <span>纯前端实时渲染 · 零外部依赖 · 地库弱网秒开</span>
+      <span>快捷键：<kbd>F</kbd> 全屏 · <kbd>H</kbd> 收起控制栏</span>
+    </footer>
+  </main>
+
+  <script type="module" src="/src/gallery.js"></script>
+</body>
+</html>

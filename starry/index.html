@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#02040c" />
+  <title>苍穹星海 · 3D 沉浸星空</title>
+  <link rel="stylesheet" href="/src/shared/base.css" />
+  <style>
+    #label-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .star-hint {
+      position: fixed;
+      bottom: max(76px, calc(env(safe-area-inset-bottom) + 64px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      color: rgba(214, 232, 255, 0.56);
+      pointer-events: none;
+      white-space: nowrap;
+      transition: opacity 0.6s ease;
+    }
+    .star-hint.fade { opacity: 0; }
+  </style>
+</head>
+<body class="scene-page">
+  <canvas id="scene-canvas" aria-label="3D 苍穹星海画布"></canvas>
+  <canvas id="label-canvas" aria-hidden="true"></canvas>
+
+  <a id="back-link" class="back-link" href="/">← 列表</a>
+  <div id="scene-badge" class="scene-badge">苍穹星海 · 点击夜空划落流星</div>
+  <div id="star-hint" class="star-hint">轻触夜空许愿流星 · 拖拽环视银河</div>
+
+  <button id="hud-restore" class="hud-restore hidden" type="button">⚙ 设置</button>
+
+  <div id="hud-toolbar" class="hud-toolbar" role="toolbar" aria-label="星空控制栏">
+    <button id="btn-view" class="hud-btn active" type="button">视角: 穹顶仰望</button>
+    <button id="btn-shower" class="hud-btn accent" type="button">✦ 流星雨</button>
+    <button id="btn-const" class="hud-btn active" type="button">星座连线</button>
+
+    <div class="hud-divider"></div>
+    <div id="theme-swatches" class="hud-swatches" aria-label="星空配色"></div>
+    <div class="hud-divider"></div>
+
+    <label class="hud-select-wrap" for="sel-quality">
+      <span>画质</span>
+      <select id="sel-quality" class="hud-select">
+        <option value="low">流畅</option>
+        <option value="medium" selected>标准</option>
+        <option value="high">精细</option>
+      </select>
+    </label>
+
+    <button id="btn-audio" class="hud-btn" type="button">♪ 宇宙音</button>
+    <button id="btn-full" class="hud-btn" type="button">全屏</button>
+    <button id="btn-hide" class="hud-btn" type="button">收起</button>
+  </div>
+
+  <script type="module" src="/src/scenes/starry.js"></script>
+</body>
+</html>

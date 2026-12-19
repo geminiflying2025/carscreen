@@ -1,0 +1,468 @@
+/* Shared Obsidian Glass HUD & Scene Layout */
+:root {
+  --bg-obsidian: #03040a;
+  --glass-bg: rgba(10, 14, 28, 0.56);
+  --glass-bg-hover: rgba(24, 32, 56, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --glass-border-strong: rgba(255, 255, 255, 0.28);
+  --text-primary: #f5f7ff;
+  --text-secondary: rgba(226, 232, 255, 0.72);
+  --text-muted: rgba(200, 210, 240, 0.52);
+  --accent: #7ec8ff;
+  --accent-glow: rgba(126, 200, 255, 0.42);
+  --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Helvetica Neue", Arial, sans-serif;
+  --font-serif: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--bg-obsidian);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body.scene-page {
+  overflow: hidden;
+  user-select: none;
+  touch-action: none;
+  opacity: 0;
+  animation: sceneFadeIn 0.7s ease forwards;
+}
+
+@keyframes sceneFadeIn {
+  to {
+    opacity: 1;
+  }
+}
+
+#scene-canvas,
+.scene-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  display: block;
+  outline: none;
+}
+
+/* Top-left return pill */
+.back-link {
+  position: fixed;
+  top: max(16px, env(safe-area-inset-top));
+  left: max(16px, env(safe-area-inset-left));
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  transition: opacity 0.45s ease, transform 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.36);
+}
+
+.back-link:hover {
+  background: var(--glass-bg-hover);
+  border-color: var(--glass-border-strong);
+  transform: translateY(-1px);
+}
+
+.back-link.hud-idle,
+.hud-toolbar.hud-idle {
+  opacity: 0.14;
+}
+
+.back-link.hud-idle:hover,
+.hud-toolbar.hud-idle:hover,
+.hud-toolbar.hud-idle:focus-within {
+  opacity: 1;
+}
+
+.back-link.hud-hidden,
+.hud-toolbar.hud-hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%) translateY(16px);
+}
+
+.back-link.hud-hidden {
+  transform: translateY(-10px);
+}
+
+/* Top-right compact restore pill */
+.hud-restore {
+  position: fixed;
+  top: max(16px, env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
+  z-index: 45;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(10, 14, 28, 0.42);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: rgba(245, 247, 255, 0.84);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity 0.3s ease, background 0.25s ease, transform 0.2s ease;
+}
+
+.hud-restore:hover {
+  background: var(--glass-bg-hover);
+  color: #fff;
+}
+
+.hud-restore.hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.92);
+}
+
+/* Floating bottom control dock */
+.hud-toolbar {
+  position: fixed;
+  left: 50%;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 6px;
+  max-width: calc(100vw - 24px);
+  padding: 7px 10px;
+  border-radius: 22px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  box-shadow: 0 12px 44px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  overflow-x: auto;
+  scrollbar-width: none;
+  transition: opacity 0.5s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hud-toolbar::-webkit-scrollbar {
+  display: none;
+}
+
+.hud-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 0 13px;
+  border-radius: 14px;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease, box-shadow 0.25s ease;
+}
+
+.hud-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+.hud-btn:active {
+  transform: scale(0.95);
+}
+
+.hud-btn.active {
+  background: rgba(126, 200, 255, 0.22);
+  border-color: rgba(145, 210, 255, 0.55);
+  color: #ffffff;
+  box-shadow: 0 0 16px rgba(110, 190, 255, 0.28);
+}
+
+.hud-btn.accent {
+  background: linear-gradient(135deg, rgba(96, 175, 255, 0.34), rgba(162, 118, 255, 0.32));
+  border-color: rgba(168, 214, 255, 0.5);
+  box-shadow: 0 0 18px rgba(120, 165, 255, 0.26);
+}
+
+.hud-btn.accent:hover {
+  background: linear-gradient(135deg, rgba(110, 190, 255, 0.48), rgba(178, 136, 255, 0.46));
+}
+
+.hud-divider {
+  flex: 0 0 1px;
+  width: 1px;
+  height: 20px;
+  margin: 0 2px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.hud-swatches {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 4px;
+}
+
+.hud-swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.26);
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.hud-swatch:hover {
+  transform: scale(1.14);
+}
+
+.hud-swatch.active {
+  border-color: #ffffff;
+  transform: scale(1.15);
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.65);
+}
+
+.hud-select-wrap {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.hud-select {
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  border: none;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  outline: none;
+  padding-right: 4px;
+}
+
+.hud-select option {
+  background: #0d1222;
+  color: #f5f7ff;
+}
+
+/* Status chip inside top-right area (only visible when not hidden) */
+.scene-badge {
+  position: fixed;
+  top: max(18px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: rgba(8, 12, 24, 0.34);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: rgba(240, 244, 255, 0.78);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+
+.scene-badge.hud-idle,
+.scene-badge.hud-hidden {
+  opacity: 0;
+}
+
+/* Toast notification */
+.hud-toast {
+  position: fixed;
+  top: max(64px, calc(env(safe-area-inset-top) + 52px));
+  left: 50%;
+  transform: translateX(-50%) translateY(-8px);
+  z-index: 70;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: rgba(14, 20, 40, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  color: #f5f7ff;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.28s ease, transform 0.28s ease;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  white-space: nowrap;
+}
+
+.hud-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Lightweight modal for custom text/dates */
+.hud-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(2, 4, 12, 0.68);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.hud-modal-backdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.hud-modal {
+  width: min(400px, 100%);
+  padding: 22px;
+  border-radius: 22px;
+  background: rgba(14, 19, 36, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+}
+
+.hud-modal h3 {
+  margin: 0 0 14px;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.hud-field {
+  margin-bottom: 14px;
+}
+
+.hud-field label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+
+.hud-field input {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+.hud-field input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(126, 200, 255, 0.18);
+}
+
+.hud-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+/* WebGL Fallback */
+.webgl-fallback {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 32px;
+  text-align: center;
+  background: radial-gradient(circle at 50% 35%, #121c38 0%, #04060d 72%);
+  color: var(--text-primary);
+  z-index: 60;
+}
+
+.webgl-fallback p {
+  max-width: 420px;
+  margin: 0;
+  color: var(--text-secondary);
+  line-height: 1.65;
+  font-size: 14px;
+}
+
+.webgl-fallback a {
+  margin-top: 8px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: rgba(126, 200, 255, 0.2);
+  border: 1px solid rgba(126, 200, 255, 0.45);
+  color: #fff;
+  text-decoration: none;
+  font-size: 13.5px;
+}
+
+@media (max-width: 720px) {
+  .hud-toolbar {
+    bottom: max(12px, env(safe-area-inset-bottom));
+    padding: 6px 8px;
+    border-radius: 18px;
+    gap: 5px;
+  }
+
+  .hud-btn {
+    min-height: 34px;
+    padding: 0 11px;
+    font-size: 12px;
+  }
+
+  .scene-badge {
+    display: none;
+  }
+}

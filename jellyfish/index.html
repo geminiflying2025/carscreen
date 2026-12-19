@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#020816" />
+  <title>深海荧光水母 · 生物发光</title>
+  <link rel="stylesheet" href="/src/shared/base.css" />
+</head>
+<body class="scene-page">
+  <canvas id="scene-canvas" aria-label="3D 深海荧光水母画布"></canvas>
+
+  <a id="back-link" class="back-link" href="/">← 列表</a>
+  <div id="scene-badge" class="scene-badge">深海荧光水母 · 轻触激发发光涟漪</div>
+  <button id="hud-restore" class="hud-restore hidden" type="button">⚙ 设置</button>
+
+  <div id="hud-toolbar" class="hud-toolbar" role="toolbar" aria-label="水母控制栏">
+    <div id="theme-swatches" class="hud-swatches" aria-label="荧光配色"></div>
+    <div class="hud-divider"></div>
+    <button id="btn-ripple" class="hud-btn accent" type="button">◉ 发光涟漪</button>
+    <button id="btn-rhythm" class="hud-btn" type="button">节奏: 静谧</button>
+    <label class="hud-select-wrap" for="sel-quality">
+      <span>画质</span>
+      <select id="sel-quality" class="hud-select">
+        <option value="low">流畅</option>
+        <option value="medium" selected>标准</option>
+        <option value="high">精细</option>
+      </select>
+    </label>
+    <button id="btn-audio" class="hud-btn" type="button">♪ 深海音</button>
+    <button id="btn-full" class="hud-btn" type="button">全屏</button>
+    <button id="btn-hide" class="hud-btn" type="button">收起</button>
+  </div>
+
+  <script type="module" src="/src/scenes/jellyfish.js"></script>
+</body>
+</html>
