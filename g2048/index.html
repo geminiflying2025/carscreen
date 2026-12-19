@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#050816" />
+  <title>极光 2048 · 数字融合</title>
+  <link rel="stylesheet" href="/src/shared/base.css" />
+  <style>
+    .bg-aurora {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .game-hud-top {
+      position: fixed;
+      top: max(14px, env(safe-area-inset-top));
+      right: max(16px, env(safe-area-inset-right));
+      z-index: 35;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .score-pill {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(10, 14, 28, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(16px);
+      font-variant-numeric: tabular-nums;
+    }
+    .score-pill .lbl { font-size: 11px; color: rgba(206, 220, 255, 0.66); }
+    .score-pill .val { font-size: 16px; font-weight: 700; color: #fff; }
+    .g2048-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 68px 18px 86px;
+      gap: 16px;
+    }
+    .g2048-title {
+      margin: 0;
+      font-size: clamp(22px, 3.6vw, 32px);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      background: linear-gradient(135deg, #e0f2fe, #a5b4fc, #6ee7b7);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .board-wrap {
+      position: relative;
+      width: min(440px, calc(100vw - 36px), calc(100dvh - 210px));
+      aspect-ratio: 1 / 1;
+      padding: 12px;
+      border-radius: 22px;
+      background: rgba(12, 18, 38, 0.68);
+      border: 1px solid rgba(160, 205, 255, 0.22);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      touch-action: none;
+    }
+    .grid-bg {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      gap: 10px;
+      width: 100%;
+      height: 100%;
+    }
+    .grid-cell {
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .tile-layer {
+      position: absolute;
+      inset: 12px;
+      pointer-events: none;
+    }
+    .tile {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 14px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+    }
+    .tile.pop { animation: tilePop 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
+    .tile.spawn { animation: tileSpawn 0.18s ease-out; }
+    @keyframes tilePop {
+      0% { scale: 1; }
+      45% { scale: 1.14; }
+      100% { scale: 1; }
+    }
+    @keyframes tileSpawn {
+      0% { scale: 0.4; opacity: 0.2; }
+      100% { scale: 1; opacity: 1; }
+    }
+    .g2048-hint {
+      font-size: 12.5px;
+      letter-spacing: 0.08em;
+      color: rgba(206, 224, 255, 0.56);
+    }
+    .gameover-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 75;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(3, 5, 14, 0.72);
+      backdrop-filter: blur(12px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+    .gameover-backdrop.open { opacity: 1; pointer-events: auto; }
+    .gameover-card {
+      width: min(350px, 100%);
+      padding: 26px 24px;
+      border-radius: 24px;
+      text-align: center;
+      background: rgba(14, 19, 38, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+    }
+    .gameover-card h2 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      background: linear-gradient(135deg, #fde047, #6ee7b7);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+  </style>
+</head>
+<body class="scene-page">
+  <canvas id="bg-canvas" class="bg-aurora" aria-hidden="true"></canvas>
+
+  <a id="back-link" class="back-link" href="/">← 列表</a>
+  <div class="game-hud-top">
+    <div class="score-pill"><span class="lbl">得分</span><span id="score-val" class="val">0</span></div>
+    <div class="score-pill"><span class="lbl">最高</span><span id="best-val" class="val">0</span></div>
+  </div>
+
+  <main class="g2048-stage">
+    <h1 class="g2048-title">极光 2048</h1>
+    <div id="board-wrap" class="board-wrap">
+      <div class="grid-bg">
+        <div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div>
+        <div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div>
+        <div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div>
+        <div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div>
+      </div>
+      <div id="tile-layer" class="tile-layer"></div>
+    </div>
+    <div class="g2048-hint">滑动屏幕或使用方向键合并数字 · 支持撤回 5 步</div>
+  </main>
+
+  <div id="status-modal" class="gameover-backdrop" role="dialog" aria-modal="true">
+    <div class="gameover-card">
+      <h2 id="modal-title">达成 2048！</h2>
+      <p id="modal-desc" style="margin:0 0 18px;font-size:13.5px;color:rgba(216,228,255,0.72)">恭喜融合出极光核心，是否继续冲刺 4096？</p>
+      <div style="display:flex;gap:10px;justify-content:center;">
+        <button id="btn-modal-continue" class="hud-btn" type="button">继续挑战</button>
+        <button id="btn-modal-restart" class="hud-btn accent" type="button">重新开始</button>
+      </div>
+    </div>
+  </div>
+
+  <button id="hud-restore" class="hud-restore hidden" type="button">⚙ 设置</button>
+  <div id="hud-toolbar" class="hud-toolbar" role="toolbar" aria-label="2048 控制栏">
+    <button id="btn-undo" class="hud-btn" type="button">↶ 撤回</button>
+    <button id="btn-restart" class="hud-btn accent" type="button">↻ 新局</button>
+    <button id="btn-audio" class="hud-btn active" type="button">♪ 音效开</button>
+    <button id="btn-full" class="hud-btn" type="button">全屏</button>
+    <button id="btn-hide" class="hud-btn" type="button">收起</button>
+  </div>
+
+  <script type="module" src="/src/scenes/g2048.js"></script>
+</body>
+</html>

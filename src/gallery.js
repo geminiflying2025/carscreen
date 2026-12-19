@@ -49,6 +49,46 @@ const SCENES = [
     desc: '明月剪影下 3D 落樱与暖金流萤飞舞，融合车主迎宾语、纪念天数与纯净赏景模式。',
     tags: ['3D 落樱流萤', '氛围时钟', '车主迎宾', '纪念日'],
   },
+  {
+    id: 'merge',
+    route: '/merge/',
+    category: 'game',
+    ribbon: '小游戏',
+    isGame: true,
+    title: '合成大星球 · 宇宙合合乐',
+    desc: '单指瞄准投放星球，两颗同阶星球碰撞合成更大天体，一路进化到光芒万丈的太阳。',
+    tags: ['物理合成', '单指点击', '十阶星球'],
+  },
+  {
+    id: 'breaker',
+    route: '/breaker/',
+    category: 'game',
+    ribbon: '小游戏',
+    isGame: true,
+    title: '星际弹球 · 霓虹打砖块',
+    desc: '拖板反弹能量球击碎霓虹砖阵，接取宽板、三球分身与穿透激光道具，内置 5 关递进。',
+    tags: ['单指拖板', '多球道具', '连击音效'],
+  },
+  {
+    id: 'snake',
+    route: '/snake/',
+    category: 'game',
+    ribbon: '小游戏',
+    isGame: true,
+    title: '霓虹光蛇 · 吞噬星尘',
+    desc: '无网格丝滑自由转向，指尖牵引吞噬星尘与限时流星果，支持穿墙休闲与加速冲刺。',
+    tags: ['丝滑无格', '指尖牵引', '加速冲刺'],
+  },
+  {
+    id: 'g2048',
+    route: '/g2048/',
+    category: 'game',
+    ribbon: '小游戏',
+    isGame: true,
+    title: '极光 2048 · 数字融合',
+    desc: '极光玻璃质感的经典 2048，支持四向滑屏、5 步撤回与进度自动保存，冲刺 4096。',
+    tags: ['四向滑屏', '支持撤回', '冲刺 4096'],
+  },
 ];
 
 // Subtle background starfield
@@ -356,6 +396,205 @@ function createPreviewPainter(id, canvas) {
     };
   }
 
+  if (id === 'merge') {
+    const orbs = [
+      { x: 0.24, y: 0.66, r: 16, c1: '#e0f2fe', c2: '#38bdf8', ph: 0 },
+      { x: 0.44, y: 0.68, r: 22, c1: '#fde68a', c2: '#f59e0b', ring: true, ph: 1.4 },
+      { x: 0.66, y: 0.64, r: 18, c1: '#f5d0fe', c2: '#a855f7', ph: 2.5 },
+      { x: 0.80, y: 0.72, r: 13, c1: '#fecdd3', c2: '#fb7185', ph: 3.4 },
+    ];
+    return (t) => {
+      const bg = ctx.createLinearGradient(0, 0, 0, h);
+      bg.addColorStop(0, '#070a1c');
+      bg.addColorStop(1, '#120f2c');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+      // Drop guide
+      const dropX = w * (0.5 + Math.sin(t * 0.9) * 0.18);
+      ctx.setLineDash([4, 5]);
+      ctx.strokeStyle = 'rgba(148, 210, 255, 0.35)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(dropX, h * 0.24);
+      ctx.lineTo(dropX, h * 0.84);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      // Golden merge pulse ring
+      const p = (t * 0.7) % 1;
+      ctx.strokeStyle = `rgba(253, 224, 71, ${(1 - p) * 0.7})`;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(w * 0.44, h * 0.68, 22 + p * 34, 0, Math.PI * 2);
+      ctx.stroke();
+      // Floating planet ready to drop
+      const fg = ctx.createRadialGradient(dropX - 3, h * 0.21 - 3, 1, dropX, h * 0.21, 11);
+      fg.addColorStop(0, '#fff7cc');
+      fg.addColorStop(1, '#f59e0b');
+      ctx.fillStyle = fg;
+      ctx.beginPath();
+      ctx.arc(dropX, h * 0.21, 11, 0, Math.PI * 2);
+      ctx.fill();
+      for (const o of orbs) {
+        const ox = o.x * w;
+        const oy = o.y * h + Math.sin(t * 1.8 + o.ph) * 4;
+        const g = ctx.createRadialGradient(ox - o.r * 0.3, oy - o.r * 0.3, 2, ox, oy, o.r);
+        g.addColorStop(0, o.c1);
+        g.addColorStop(1, o.c2);
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(ox, oy, o.r, 0, Math.PI * 2);
+        ctx.fill();
+        if (o.ring) {
+          ctx.save();
+          ctx.translate(ox, oy);
+          ctx.rotate(-0.28);
+          ctx.strokeStyle = 'rgba(255, 232, 160, 0.78)';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, o.r * 1.55, o.r * 0.4, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+    };
+  }
+
+  if (id === 'breaker') {
+    const colors = ['#38f2ff', '#a855f7', '#ff64aa', '#ffcb52'];
+    return (t) => {
+      ctx.fillStyle = '#050816';
+      ctx.fillRect(0, 0, w, h);
+      // Neon bricks
+      const cols = 7, rows = 3;
+      const bw = (w - 48) / cols;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          if ((r + c) === 5 && Math.sin(t * 1.2) > 0) continue;
+          ctx.fillStyle = colors[(r + c) % colors.length];
+          ctx.globalAlpha = 0.88;
+          ctx.beginPath();
+          ctx.roundRect(24 + c * bw + 2, 22 + r * 16, bw - 4, 11, 4);
+          ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+      // Paddle
+      const px = w * 0.5 + Math.sin(t * 1.9) * (w * 0.24);
+      const pw = 66;
+      const pg = ctx.createLinearGradient(px - pw / 2, 0, px + pw / 2, 0);
+      pg.addColorStop(0, '#38bdf8');
+      pg.addColorStop(0.5, '#e0f2fe');
+      pg.addColorStop(1, '#a855f7');
+      ctx.fillStyle = pg;
+      ctx.beginPath();
+      ctx.roundRect(px - pw / 2, h - 22, pw, 8, 4);
+      ctx.fill();
+      // Ball + trail
+      const bx = w * 0.5 + Math.sin(t * 2.5) * (w * 0.28);
+      const by = h * 0.52 + Math.cos(t * 3.1) * (h * 0.24);
+      for (let i = 5; i >= 1; i--) {
+        const tx = w * 0.5 + Math.sin((t - i * 0.04) * 2.5) * (w * 0.28);
+        const ty = h * 0.52 + Math.cos((t - i * 0.04) * 3.1) * (h * 0.24);
+        ctx.fillStyle = `rgba(110, 231, 255, ${(6 - i) * 0.08})`;
+        ctx.beginPath();
+        ctx.arc(tx, ty, 5 - i * 0.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(bx, by, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+    };
+  }
+
+  if (id === 'snake') {
+    return (t) => {
+      ctx.fillStyle = '#040a16';
+      ctx.fillRect(0, 0, w, h);
+      // Faint grid
+      ctx.strokeStyle = 'rgba(80, 140, 255, 0.08)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < w; x += 28) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+      }
+      for (let y = 0; y < h; y += 28) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      }
+      // Golden stardust orbs
+      const ox = w * 0.72, oy = h * 0.48 + Math.sin(t * 2) * 6;
+      const og = ctx.createRadialGradient(ox, oy, 1, ox, oy, 16);
+      og.addColorStop(0, '#fff7cc');
+      og.addColorStop(0.4, 'rgba(255, 208, 90, 0.6)');
+      og.addColorStop(1, 'rgba(255, 208, 90, 0)');
+      ctx.fillStyle = og;
+      ctx.beginPath(); ctx.arc(ox, oy, 16, 0, Math.PI * 2); ctx.fill();
+      // Glowing ribbon snake
+      const segs = 22;
+      for (let i = segs; i >= 0; i--) {
+        const s = t * 2.2 - i * 0.14;
+        const sx = w * 0.42 + Math.sin(s) * (w * 0.2) + Math.cos(s * 0.5) * 20;
+        const sy = h * 0.52 + Math.sin(s * 1.7) * (h * 0.24);
+        const r = 4.5 + (1 - i / segs) * 4.5;
+        ctx.fillStyle = i === 0 ? '#ffffff' : `hsl(${188 + i * 3.5}, 92%, ${68 - i * 1.1}%)`;
+        ctx.beginPath();
+        ctx.arc(sx, sy, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    };
+  }
+
+  if (id === 'g2048') {
+    const vals = [
+      [16, 64, 128, 32],
+      [4, 256, 512, 8],
+      [2, 1024, 2048, 64],
+      [8, 32, 16, 4],
+    ];
+    const tcol = {
+      2: 'rgba(148,163,184,0.28)', 4: 'rgba(99,102,241,0.4)', 8: 'rgba(56,189,248,0.52)',
+      16: 'rgba(34,211,238,0.58)', 32: 'rgba(52,211,153,0.62)', 64: 'rgba(167,139,250,0.68)',
+      128: 'rgba(232,121,249,0.72)', 256: 'rgba(251,113,133,0.75)', 512: 'rgba(251,146,60,0.8)',
+      1024: 'rgba(250,204,21,0.82)', 2048: 'rgba(253,224,71,0.95)',
+    };
+    return (t) => {
+      const bg = ctx.createLinearGradient(0, 0, w, h);
+      bg.addColorStop(0, '#070b1d');
+      bg.addColorStop(1, '#121a35');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+      const boardS = Math.min(w, h) * 0.78;
+      const gx = (w - boardS) / 2;
+      const gy = (h - boardS) / 2;
+      const gap = 5;
+      const cs = (boardS - gap * 5) / 4;
+      ctx.fillStyle = 'rgba(255,255,255,0.06)';
+      ctx.beginPath();
+      ctx.roundRect(gx, gy, boardS, boardS, 10);
+      ctx.fill();
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+          const v = vals[r][c];
+          const x = gx + gap + c * (cs + gap);
+          const y = gy + gap + r * (cs + gap);
+          const pop = v === 2048 ? 1 + Math.sin(t * 3) * 0.05 : 1;
+          ctx.save();
+          ctx.translate(x + cs / 2, y + cs / 2);
+          ctx.scale(pop, pop);
+          ctx.fillStyle = tcol[v];
+          ctx.beginPath();
+          ctx.roundRect(-cs / 2, -cs / 2, cs, cs, 5);
+          ctx.fill();
+          ctx.fillStyle = v === 2048 ? '#1b1400' : '#f8fafc';
+          ctx.font = `700 ${v >= 1024 ? 9 : 11}px -apple-system, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(String(v), 0, 0.5);
+          ctx.restore();
+        }
+      }
+    };
+  }
+
   // sakura
   const petals = Array.from({ length: 28 }, () => ({
     x: rand(0, 1),
@@ -427,7 +666,7 @@ function renderCards() {
 
     if (scene.ribbon) {
       const ribbon = document.createElement('span');
-      ribbon.className = 'card-ribbon';
+      ribbon.className = `card-ribbon${scene.isGame ? ' game-ribbon' : ''}`;
       ribbon.textContent = scene.ribbon;
       preview.appendChild(ribbon);
     }

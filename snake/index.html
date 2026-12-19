@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#040914" />
+  <title>霓虹光蛇 · 吞噬星尘</title>
+  <link rel="stylesheet" href="/src/shared/base.css" />
+  <style>
+    .game-hud-top {
+      position: fixed;
+      top: max(14px, env(safe-area-inset-top));
+      right: max(16px, env(safe-area-inset-right));
+      z-index: 35;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .score-pill {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(10, 14, 28, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(16px);
+      font-variant-numeric: tabular-nums;
+    }
+    .score-pill .lbl { font-size: 11px; color: rgba(206, 220, 255, 0.66); }
+    .score-pill .val { font-size: 16px; font-weight: 700; color: #fff; }
+    .snake-tip {
+      position: fixed;
+      left: 50%;
+      bottom: max(84px, calc(env(safe-area-inset-bottom) + 74px));
+      transform: translateX(-50%);
+      z-index: 20;
+      font-size: 12.5px;
+      letter-spacing: 0.1em;
+      color: rgba(206, 232, 255, 0.68);
+      pointer-events: none;
+      white-space: nowrap;
+      transition: opacity 0.6s ease;
+    }
+    .snake-tip.fade { opacity: 0; }
+    .gameover-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 75;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(3, 5, 14, 0.72);
+      backdrop-filter: blur(12px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+    .gameover-backdrop.open { opacity: 1; pointer-events: auto; }
+    .gameover-card {
+      width: min(350px, 100%);
+      padding: 26px 24px;
+      border-radius: 24px;
+      text-align: center;
+      background: rgba(14, 19, 38, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+    }
+    .gameover-card h2 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      background: linear-gradient(135deg, #38bdf8, #34d399);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .gameover-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 18px 0 22px;
+    }
+    .go-stat { padding: 10px 6px; border-radius: 14px; background: rgba(255, 255, 255, 0.06); }
+    .go-stat .v { font-size: 18px; font-weight: 700; color: #fff; }
+    .go-stat .k { font-size: 11px; color: rgba(206, 220, 255, 0.6); margin-top: 2px; }
+  </style>
+</head>
+<body class="scene-page">
+  <canvas id="scene-canvas" aria-label="霓虹光蛇画布"></canvas>
+
+  <a id="back-link" class="back-link" href="/">← 列表</a>
+  <div class="game-hud-top">
+    <div class="score-pill"><span class="lbl">长度</span><span id="len-val" class="val">16</span></div>
+    <div class="score-pill"><span class="lbl">得分</span><span id="score-val" class="val">0</span></div>
+    <div class="score-pill"><span class="lbl">最高</span><span id="best-val" class="val">0</span></div>
+  </div>
+  <div id="snake-tip" class="snake-tip">按住滑动或方向键牵引光蛇 · 长按“加速”冲刺</div>
+
+  <div id="gameover-modal" class="gameover-backdrop" role="dialog" aria-modal="true">
+    <div class="gameover-card">
+      <h2>航行结束</h2>
+      <p style="margin:0;font-size:13px;color:rgba(216,228,255,0.68)">光蛇碰到障碍了，再来吞噬更多星尘！</p>
+      <div class="gameover-stats">
+        <div class="go-stat"><div id="go-score" class="v">0</div><div class="k">本局得分</div></div>
+        <div class="go-stat"><div id="go-best" class="v">0</div><div class="k">历史最高</div></div>
+        <div class="go-stat"><div id="go-len" class="v">16</div><div class="k">最终长度</div></div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:center;">
+        <a class="hud-btn" href="/" style="text-decoration:none;">返回列表</a>
+        <button id="btn-go-restart" class="hud-btn accent" type="button">再来一局</button>
+      </div>
+    </div>
+  </div>
+
+  <button id="hud-restore" class="hud-restore hidden" type="button">⚙ 设置</button>
+  <div id="hud-toolbar" class="hud-toolbar" role="toolbar" aria-label="光蛇控制栏">
+    <button id="btn-mode" class="hud-btn active" type="button">穿墙休闲</button>
+    <button id="btn-boost" class="hud-btn accent" type="button">⚡ 加速</button>
+    <div class="hud-divider"></div>
+    <div id="skin-swatches" class="hud-swatches" aria-label="皮肤"></div>
+    <div class="hud-divider"></div>
+    <button id="btn-restart" class="hud-btn" type="button">↻ 重开</button>
+    <button id="btn-audio" class="hud-btn active" type="button">♪ 音效开</button>
+    <button id="btn-full" class="hud-btn" type="button">全屏</button>
+    <button id="btn-hide" class="hud-btn" type="button">收起</button>
+  </div>
+
+  <script type="module" src="/src/scenes/snake.js"></script>
+</body>
+</html>

@@ -607,3 +607,135 @@ export function createSakuraAmbient() {
 
   return { toggle, isPlaying: () => playing };
 }
+
+// 7. Pure Web Audio API mini-game SFX synthesizer
+export function createGameSfx() {
+  let ctx = null;
+  let enabled = true;
+  const penta = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51];
+
+  const ensure = () => {
+    if (!enabled) return null;
+    if (!ctx) ctx = createContext();
+    if (!ctx) return null;
+    if (ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+    return ctx;
+  };
+
+  const toggle = () => {
+    enabled = !enabled;
+    if (enabled) {
+      const c = ensure();
+      if (c) playTone(2);
+    }
+    return enabled;
+  };
+
+  const playTone = (comboStep = 0) => {
+    const c = ensure();
+    if (!c) return;
+    const now = c.currentTime;
+    const freq = penta[Math.min(Math.max(0, comboStep), penta.length - 1)];
+    const osc = c.createOscillator();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, now);
+    osc.frequency.exponentialRampToValueAtTime(freq * 1.03, now + 0.08);
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(0.14, now + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
+    osc.connect(g);
+    g.connect(c.destination);
+    osc.start(now);
+    osc.stop(now + 0.26);
+  };
+
+  const playBounce = () => {
+    const c = ensure();
+    if (!c) return;
+    const now = c.currentTime;
+    const osc = c.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(260, now);
+    osc.frequency.exponentialRampToValueAtTime(140, now + 0.07);
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(0.09, now + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
+    osc.connect(g);
+    g.connect(c.destination);
+    osc.start(now);
+    osc.stop(now + 0.1);
+  };
+
+  const playMerge = (tier = 1) => {
+    const c = ensure();
+    if (!c) return;
+    const now = c.currentTime;
+    const base = 220 * Math.pow(1.12, Math.min(tier, 11));
+    [1, 1.5].forEach((mult, idx) => {
+      const osc = c.createOscillator();
+      osc.type = idx === 0 ? 'sine' : 'triangle';
+      osc.frequency.setValueAtTime(base * mult, now);
+      osc.frequency.exponentialRampToValueAtTime(base * mult * 1.25, now + 0.18);
+      const g = c.createGain();
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(idx === 0 ? 0.16 : 0.07, now + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
+      osc.connect(g);
+      g.connect(c.destination);
+      osc.start(now);
+      osc.stop(now + 0.36);
+    });
+  };
+
+  const playPowerup = () => {
+    const c = ensure();
+    if (!c) return;
+    const now = c.currentTime;
+    [523.25, 659.25, 1046.5].forEach((freq, i) => {
+      const t = now + i * 0.065;
+      const osc = c.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, t);
+      const g = c.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(0.12, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
+      osc.connect(g);
+      g.connect(c.destination);
+      osc.start(t);
+      osc.stop(t + 0.26);
+    });
+  };
+
+  const playGameOver = () => {
+    const c = ensure();
+    if (!c) return;
+    const now = c.currentTime;
+    const osc = c.createOscillator();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(340, now);
+    osc.frequency.exponentialRampToValueAtTime(110, now + 0.48);
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(0.13, now + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.52);
+    osc.connect(g);
+    g.connect(c.destination);
+    osc.start(now);
+    osc.stop(now + 0.55);
+  };
+
+  return {
+    toggle,
+    isEnabled: () => enabled,
+    playTone,
+    playBounce,
+    playMerge,
+    playPowerup,
+    playGameOver,
+  };
+}

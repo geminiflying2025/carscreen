@@ -215,6 +215,11 @@ body.gallery-page {
   backdrop-filter: blur(8px);
 }
 
+.card-ribbon.game-ribbon {
+  background: linear-gradient(135deg, rgba(255, 168, 56, 0.9), rgba(255, 86, 138, 0.88));
+  box-shadow: 0 4px 16px rgba(255, 118, 102, 0.42);
+}
+
 .card-route {
   position: absolute;
   top: 12px;
