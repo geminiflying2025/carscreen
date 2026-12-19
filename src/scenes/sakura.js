@@ -107,7 +107,7 @@ function init() {
     new THREE.CircleGeometry(3.0, 48),
     new THREE.MeshBasicMaterial({ color: MOODS[0].moon })
   );
-  moonMesh.position.set(15.2, 7.6, -28);
+  moonMesh.position.set(24.5, 14.5, -28);
   scene.add(moonMesh);
 
   const haloGeo = new THREE.CircleGeometry(10.0, 48);
@@ -128,7 +128,7 @@ function init() {
     `,
   });
   const haloMesh = new THREE.Mesh(haloGeo, haloMat);
-  haloMesh.position.set(15.2, 7.6, -27.5);
+  haloMesh.position.set(24.5, 14.5, -27.5);
   scene.add(haloMesh);
 
   function makeSoftSprite() {

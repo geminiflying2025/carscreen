@@ -103,7 +103,7 @@ body.scene-page {
 .hud-toolbar.hud-hidden {
   opacity: 0;
   pointer-events: none;
-  transform: translateX(-50%) translateY(16px);
+  transform: translateY(16px);
 }
 
 .back-link.hud-hidden {
@@ -147,15 +147,16 @@ body.scene-page {
 /* Floating bottom control dock */
 .hud-toolbar {
   position: fixed;
-  left: 50%;
+  left: 12px;
+  right: 12px;
+  margin: 0 auto;
   bottom: max(16px, env(safe-area-inset-bottom));
-  transform: translateX(-50%);
   z-index: 40;
   display: flex;
   align-items: center;
   flex-wrap: nowrap;
   gap: 6px;
-  width: fit-content;
+  width: max-content;
   max-width: calc(100vw - 24px);
   padding: 7px 14px;
   border-radius: 22px;
